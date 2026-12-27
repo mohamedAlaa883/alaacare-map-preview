@@ -872,7 +872,7 @@ html.dk .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.85) contra
 <select id="fg" aria-label="المحافظة"></select>
 <button type="button" class="selbtn" id="fa" aria-label="المنطقة" aria-haspopup="dialog"></button>
 <button type="button" class="selbtn" id="fs" aria-label="التخصص" aria-haspopup="dialog"></button>
-<select id="so" aria-label="الترتيب"><option value="n">الترتيب: الاسم</option><option value="d">الترتيب: الأحدث إضافة</option></select>
+
 </div>
 <div class="bar"><span id="cnt"></span><label><input type="checkbox" id="lv">LIVE فقط</label><span id="vcw" style="font-size:12px;color:var(--mut);white-space:nowrap">عدد الزيارات: <b id="vc">—</b></span><span class="sp"></span><span id="kb" hidden></span><button class="lk" id="rs">مسح الفلاتر</button></div>
 <div id="list"></div>
@@ -889,7 +889,7 @@ const IX=R.map(r=>nz([r[0],T[r[1]],S[r[2]],A[r[3]],G[r[4]],r[5],r[8],r[9],r[6].r
 const ORD=[...Array(N).keys()].sort((a,b)=>R[a][0].localeCompare(R[b][0],'ar'));
 const grp={};R.forEach(r=>{if(r[10])grp[r[10]]=(grp[r[10]]||0)+1});
 const PAL=['#2e7d5b','#6b4fb3','#c2453a','#0f8b9d','#a86a12','#3c6fd1','#a23b72','#5d7a1f','#8a5a44','#2b6cb0','#7b5ea7','#4a5568','#c05621'];
-let st={q:'',t:-1,g:-1,a:-1,s:-1,live:false,fav:false,key:'',sort:'n'},shown=PG,cur=[];
+let st={q:'',t:-1,g:-1,a:-1,s:-1,live:false,fav:false,key:''},shown=PG,cur=[];
 function sget(k){try{return localStorage.getItem(k)}catch(e){try{return JSON.parse(window.name||'{}')[k]||null}catch(_){return null}}}
 function sset(k,v){try{localStorage.setItem(k,v)}catch(e){try{const o=JSON.parse(window.name||'{}');o[k]=v;window.name=JSON.stringify(o)}catch(_){}}}
 let fav=new Set();try{fav=new Set(JSON.parse(sget('ncr_fav')||'[]'))}catch(e){}
@@ -926,7 +926,6 @@ function fill(id,L,c,all,v){
 function refreshSel(){
   const cnt=(skip,k)=>{const c={};filt(skip).forEach(i=>{const v=R[i][k];c[v]=(c[v]||0)+1});return c};
   fill('fg',G,cnt('ga',4),'كل المحافظات',st.g);fill('fa',A,cnt('a',3),'كل المناطق',st.a);fill('fs',S,cnt('s',2),'كل التخصصات',st.s);
-  $('so').value=st.sort;
 }
 const ch=(i,l,n)=>'<button data-t="'+i+'" class="'+(st.t===i?'on':'')+'">'+h(l)+'<i>'+num(n)+'</i></button>';
 function card(i){
@@ -956,7 +955,6 @@ function details(i){
 function render(){
   refreshSel();
   cur=filt();
-  if(st.sort==='d'){const rk=i=>R[i][15]*10+({N:3,R:2,A:1}[R[i][14]]||0);cur.sort((x,y)=>rk(y)-rk(x))}
   const base=filt('t'),ct={};base.forEach(i=>ct[R[i][1]]=(ct[R[i][1]]||0)+1);
   $('chips').innerHTML=ch(-1,'الكل',base.length)+T.map((x,i)=>ct[i]||st.t===i?ch(i,x,ct[i]||0):'').join('');
   $('cnt').textContent=num(cur.length)+' من '+num(N)+' مقدم خدمة';
@@ -986,7 +984,7 @@ $('q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=e.t
 $('fg').onchange=e=>{st.g=+e.target.value;st.a=-1;st.key='';saveLoc();render()};
 $('fa').onchange=e=>{st.a=+e.target.value;saveLoc();render()};
 $('fs').onchange=e=>{st.s=+e.target.value;render()};
-$('so').onchange=e=>{st.sort=e.target.value;render()};
+
 $('lv').onchange=e=>{st.live=e.target.checked;render()};
 $('fvb').onclick=()=>{st.fav=!st.fav;render()};
 $('chips').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;st.t=+b.dataset.t;st.s=-1;render()};
